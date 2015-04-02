@@ -1,6 +1,3 @@
-## AFNetworking
+## Tech Blog
 
-- [Getting Started with AFNetworking](https://github.com/AFNetworking/AFNetworking/wiki/Getting-Started-with-AFNetworking)
-- [AFNetworking FAQ](https://github.com/AFNetworking/AFNetworking/wiki/AFNetworking-FAQ)
-- [2.0 Migration Guide](https://github.com/AFNetworking/AFNetworking/wiki/AFNetworking-2.0-Migration-Guide)
-- [AFNetworking Extensions](https://github.com/AFNetworking/AFNetworking/wiki/AFNetworking-Extensions)
+- [Complex Interpolation with CAShapeLayer](https://github.com/dymx101/TechBlog/wiki/Complex-Interpolation-with-CAShapeLayer-(Free))
