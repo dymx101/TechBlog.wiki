@@ -25,13 +25,13 @@ To get a smooth animation from one path to another you want the same number of s
 
 Setting up a continuous path animation would look something like this..
 
-`CABasicAnimation *animation = [CABasicAnimation animationWithKeyPath:@”path”];`  
-`animation.duration = 2.0;`  
-`animation.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];`  
-`animation.repeatCount = 1e100f;`  
-`animation.autoreverses = YES;`  
-`animation.fromValue = (id)initialPath;`  
-`animation.toValue = (id)newPath;`  
-`[shapeLayer addAnimation:animation forKey:@”animatePath”];`
+    CABasicAnimation *animation = [CABasicAnimation animationWithKeyPath:@”path”];
+    animation.duration = 2.0;
+    animation.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionEaseInEaseOut];
+    animation.repeatCount = 1e100f;
+    animation.autoreverses = YES; 
+    animation.fromValue = (id)initialPath;
+    animation.toValue = (id)newPath;
+    [shapeLayer addAnimation:animation forKey:@”animatePath”];
 
 I put together a couple examples. The first one uses basic shapes that you actually get for free with layers, and just demonstrates CAShapeLayer’s ability to interpolate between them. The second is a little more interesting, using complex polygons sharing only the same number of points and subpaths.
