@@ -6,8 +6,8 @@ Interestingly, the shape isn’t rendered into the layer’s contents. In fact, 
 
 Solidifying this distinction, CAShapeLayer has its own set of properties for describing visual attributes following the nomenclature of working with a graphics context. So if you want to create a shapelayer, you’re looking for fillColor and strokeColor. Setting up a shapelayer is pretty easy and would look something like this.
 
-CAShapeLayer  *shapeLayer = [CAShapeLayer layer];     
-shapeLayer.path = crazyAwesomePath;     
+`CAShapeLayer  *shapeLayer = [CAShapeLayer layer]; `    
+`shapeLayer.path = crazyAwesomePath; `    
 UIColor *fillColor = [UIColor colorWithHue:0.625 saturation:0.4 brightness:0.5 alpha:1.0];     
 shapeLayer.fillColor = fillColor.CGColor;     
 UIColor *strokeColor = [UIColor colorWithHue:0.625 saturation:0.4 brightness:0.9 alpha:1.0];     
