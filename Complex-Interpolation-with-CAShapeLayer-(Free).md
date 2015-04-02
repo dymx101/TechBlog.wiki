@@ -1,4 +1,4 @@
-CAShapeLayer is an interesting new subclass of CALayer available in 3.0 and now 10.6, and it’s got some pretty cool features.
+**CAShapeLayer** is an interesting new subclass of CALayer available in 3.0 and now 10.6, and it’s got some pretty cool features.
 
 A shapelayer represents an arbitrary shape that gets rendered onscreen. The shape is defined by its path property which takes a CGPathRef. The path can be anything. So in a sense it’s a freeform drawing API brought up to the Core Animation framework level and available to you in your layering and compositing hierarchy.
 
@@ -7,13 +7,21 @@ Interestingly, the shape isn’t rendered into the layer’s contents. In fact, 
 Solidifying this distinction, CAShapeLayer has its own set of properties for describing visual attributes following the nomenclature of working with a graphics context. So if you want to create a shapelayer, you’re looking for fillColor and strokeColor. Setting up a shapelayer is pretty easy and would look something like this.
 
 `CAShapeLayer  *shapeLayer = [CAShapeLayer layer];  
+
 shapeLayer.path = crazyAwesomePath;  
+
 UIColor *fillColor = [UIColor colorWithHue:0.625 saturation:0.4 brightness:0.5 alpha:1.0];  
+
 shapeLayer.fillColor = fillColor.CGColor;  
+
 UIColor *strokeColor = [UIColor colorWithHue:0.625 saturation:0.4 brightness:0.9 alpha:1.0];  
+
 shapeLayer.strokeColor = strokeColor.CGColor;  
+
 shapeLayer.lineWidth = 2.0;  
+
 shapeLayer.fillRule = kCAFillRuleNonZero;  
+
 [rootLayer addSublayer:shapeLayer];`
 
 The fillRule tells the rendering engine how to deal with intersecting paths and NonZero just means fill everything inside the path. CAShapeLayer also comes with a set of properties for describing intricate line dash patterns as well as properties for how lines end and corners meet.
