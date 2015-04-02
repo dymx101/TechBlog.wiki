@@ -18,7 +18,7 @@ Solidifying this distinction, `CAShapeLayer` has its own set of properties for d
 
 The fillRule tells the rendering engine how to deal with intersecting paths and NonZero just means fill everything inside the path. `CAShapeLayer` also comes with a set of properties for describing intricate line dash patterns as well as properties for how lines end and corners meet.
 
-**The Crazy Part**
+**The Crazy Part**   
 Since it’s a layer, everything is animatable. Literally everything, even the path property. I couldn’t imagine what this meant at first, and decided it must cross-fade from one shape to another or something. But no, indeed the Core Animation engine interpolates values from the current path to the new path and morphs the shape from one to the other. It’s pretty mind-blowing.
 
 To get a smooth animation from one path to another you want the same number of subpaths and specifically the same number of points, because even though `Core Animation` doesn’t speak in vertices, that’s really what it’s working with. If you have a discrepancy from one path to another the interpolation engine drops to the lowest common denominator of points and creates its own subpaths to complete the shape, which gives some unexpected results.
