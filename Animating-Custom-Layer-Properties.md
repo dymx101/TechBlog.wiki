@@ -339,131 +339,140 @@ There would be no point in updating any other layer property from within -displa
 
 The following code uses a CALayer combined with AVAudioPlayer to create an animated volume control. By tying the volume to a dynamic layer property, we can use Core Animation’s property interpolation to smoothly ramp between different volume levels in the same way we might animate any cosmetic property of the layer:
 
-@interface AudioLayer : CALayer
 
-- (id)initWithAudioFileURL:(NSURL *)URL;
+    @interface AudioLayer : CALayer
 
-@property (nonatomic, assign) float volume;
+    - (id)initWithAudioFileURL:(NSURL *)URL;
 
-- (void)play;
-- (void)stop;
-- (BOOL)isPlaying;
+    @property (nonatomic, assign) float volume;
 
-@end
+    - (void)play;
+    - (void)stop;
+    - (BOOL)isPlaying;
 
-
-@interface AudioLayer ()
-
-@property (nonatomic, strong) AVAudioPlayer *player;
-
-@end
+    @end
 
 
-@implementation AudioLayer
 
-@dynamic volume;
+    @interface AudioLayer ()
 
-- (id)initWithAudioFileURL:(NSURL *)URL
-{
-    if ((self = [self init]))
+    @property (nonatomic, strong) AVAudioPlayer *player;
+
+    @end
+
+
+    @implementation AudioLayer
+
+    @dynamic volume;
+
+    - (id)initWithAudioFileURL:(NSURL *)URL
     {
-        self.volume = 1.0;
-        self.player = [[AVAudioPlayer alloc] initWithContentsOfURL:URL error:NULL];
+        if ((self = [self init]))
+        {
+            self.volume = 1.0;
+            self.player = [[AVAudioPlayer alloc] initWithContentsOfURL:URL error:NULL];
+        }
+        return self;
     }
-    return self;
-}
 
-- (void)play
-{
-    [self.player play];
-}
-
-- (void)stop
-{
-    [self.player stop];
-}
-
-- (BOOL)isPlaying
-{
-    return self.player.playing;
-}
-
-+ (BOOL)needsDisplayForKey:(NSString *)key
-{
-    if ([@"volume" isEqualToString:key])
+    - (void)play
     {
-        return YES;
+        [self.player play];
     }
-    return [super needsDisplayForKey:key];
-}
 
-- (id<CAAction>)actionForKey:(NSString *)key
-{
-    if ([key isEqualToString:@"volume"])
+    - (void)stop
     {
-        CABasicAnimation *animation = [CABasicAnimation animationWithKeyPath:key];
-        animation.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionLinear];
-        animation.fromValue = @([[self presentationLayer] volume]);
-        return animation;
+        [self.player stop];
     }
-    return [super actionForKey:key];
-}
 
-- (void)display
-{
-    //set audio volume to interpolated volume value
-    self.player.volume = [self.presentationLayer volume];
-}
+    - (BOOL)isPlaying
+    {
+        return self.player.playing;
+    }
 
-@end
+    + (BOOL)needsDisplayForKey:(NSString *)key
+    {
+        if ([@"volume" isEqualToString:key])
+        {
+            return YES;
+        }
+        return [super needsDisplayForKey:key];
+    }
+
+    - (id<CAAction>)actionForKey:(NSString *)key
+    {
+        if ([key isEqualToString:@"volume"])
+        {
+            CABasicAnimation *animation = [CABasicAnimation animationWithKeyPath:key];
+            animation.timingFunction = [CAMediaTimingFunction functionWithName:kCAMediaTimingFunctionLinear];
+            animation.fromValue = @([[self presentationLayer] volume]);
+            return animation;
+        }
+        return [super actionForKey:key];
+    }
+
+    - (void)display
+    {
+        NSLog(@"volume: %f", [self.presentationLayer volume]);
+
+        //set audio volume to interpolated volume value
+        self.player.volume = [self.presentationLayer volume];
+    }
+
+    @end
+
+
 We can test this using a simple view controller with play, stop, volume up, and volume down buttons:
 
-@interface ViewController ()
 
-@property (nonatomic, strong) AudioLayer *audioLayer;
+    @interface ViewController ()
 
-@end
+    @property (nonatomic, strong) AudioLayer *audioLayer;
+
+    @end
 
 
-@implementation ViewController
+    @implementation ViewController
 
-- (void)viewDidLoad
-{
-    [super viewDidLoad];
-
-    NSURL *musicURL = [NSURL fileURLWithPath:[[NSBundle mainBundle] pathForResource:@"music" ofType:@"caf"]];
-    self.audioLayer = [[AudioLayer alloc] initWithAudioFileURL:musicURL];
-    [self.view.layer addSublayer:self.audioLayer];
-}
-
-- (IBAction)playPauseMusic:(UIButton *)sender
-{
-    if ([self.audioLayer isPlaying])
+    - (void)viewDidLoad
     {
-        [self.audioLayer stop];
-        [sender setTitle:@"Play Music" forState:UIControlStateNormal];
+        [super viewDidLoad];
+        
+        NSURL *musicURL = [NSURL fileURLWithPath:[[NSBundle mainBundle] pathForResource:@"music" ofType:@"caf"]];
+        self.audioLayer = [[AudioLayer alloc] initWithAudioFileURL:musicURL];
+        [self.view.layer addSublayer:self.audioLayer];
     }
-    else
+
+    - (IBAction)playPauseMusic:(UIButton *)sender
     {
-        [self.audioLayer play];
-        [sender setTitle:@"Pause Music" forState:UIControlStateNormal];
+        if ([self.audioLayer isPlaying])
+        {
+            [self.audioLayer stop];
+            [sender setTitle:@"Play Music" forState:UIControlStateNormal];
+        }
+        else
+        {
+            [self.audioLayer play];
+            [sender setTitle:@"Pause Music" forState:UIControlStateNormal];
+        }
     }
-}
 
-- (IBAction)fadeIn
-{
-    self.audioLayer.volume = 1;
-}
+    - (IBAction)fadeIn
+    {
+        self.audioLayer.volume = 1;
+    }
 
-- (IBAction)fadeOut
-{
-    self.audioLayer.volume = 0;
-}
+    - (IBAction)fadeOut
+    {
+        self.audioLayer.volume = 0;
+    }
 
-@end
-Note: even though our layer has no visual appearance, it still needs to be added to the onscreen view hierarchy in order for the animations to work correctly.
+    @end
 
-Conclusion
+**Note**: even though our layer has no visual appearance, it still needs to be added to the onscreen view hierarchy in order for the animations to work correctly.
+
+### Conclusion
+
 CALayer’s dynamic properties provide a simple mechanism to implement any sort of animation– not just the built-in ones – and by overriding the -display method, we can use those properties to control anything we like, even something like sound volume.
 
 By using these properties, we not only avoid reinventing the wheel, but we ensure that our custom animations work with the standard animation timing and control functions, and can easily be synchronized with other animated properties.
