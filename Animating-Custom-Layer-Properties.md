@@ -75,46 +75,52 @@ To demonstrate this approach, let’s create a simple analog clock where we can 
 
 We’ll also set up a basic view controller with a UIDatePicker so we can test our layer (the date picker itself is set up in the Storyboard):
 
-@interface ViewController ()
 
-@property (nonatomic, weak) IBOutlet UIDatePicker *datePicker;
-@property (nonatomic, strong) ClockFace *clockFace;
+    @interface ViewController ()
 
-@end
+    @property (nonatomic, strong) IBOutlet UIDatePicker *datePicker;
+    @property (nonatomic, strong) ClockFace *clockFace;
+
+    @end
 
 
-@implementation ViewController
+    @implementation ViewController
 
-- (void)viewDidLoad
-{
-    [super viewDidLoad];
+    - (void)viewDidLoad
+    {
+        [super viewDidLoad];
+        
+        //add clock face layer
+        self.clockFace = [[ClockFace alloc] init];
+        self.clockFace.position = CGPointMake(self.view.bounds.size.width / 2, 150);
+        [self.view.layer addSublayer:self.clockFace];
+        
+        //set default time
+        self.clockFace.time = [NSDate date];
+    }
 
-    //add clock face layer
-    self.clockFace = [[ClockFace alloc] init];
-    self.clockFace.position = CGPointMake(self.view.bounds.size.width / 2, 150);
-    [self.view.layer addSublayer:self.clockFace];
+    - (IBAction)setTime
+    {
+        self.clockFace.time = self.datePicker.date;
+    }
 
-    //set default time
-    self.clockFace.time = [NSDate date];
-}
+    @end
 
-- (IBAction)setTime
-{
-    self.clockFace.time = self.datePicker.date;
-}
-
-@end
 Now we just need to implement the setter method for our time property. This method uses NSCalendar to break the time down into hours and minutes, which we then convert into angular coordinates. We then use these angles to generate a CGAffineTransform to rotate the hands:
 
-- (void)setTime:(NSDate *)time
-{
-    _time = time;
 
-    NSCalendar *calendar = [[NSCalendar alloc] initWithCalendarIdentifier:NSGregorianCalendar];
-    NSDateComponents *components = [calendar components:NSHourCalendarUnit | NSMinuteCalendarUnit fromDate:time];
-    self.hourHand.affineTransform = CGAffineTransformMakeRotation(components.hour / 12.0 * 2.0 * M_PI);
-    self.minuteHand.affineTransform = CGAffineTransformMakeRotation(components.minute / 60.0 * 2.0 * M_PI);
-}
+
+    - (void)setTime:(NSDate *)time
+    {
+        _time = time;
+        
+        NSCalendar *calendar = [[NSCalendar alloc] initWithCalendarIdentifier:NSGregorianCalendar];
+        NSDateComponents *components = [calendar components:NSHourCalendarUnit | NSMinuteCalendarUnit fromDate:time];
+        self.hourHand.affineTransform = CGAffineTransformMakeRotation(components.hour / 12.0 * 2.0 * M_PI);
+        self.minuteHand.affineTransform = CGAffineTransformMakeRotation(components.minute / 60.0 * 2.0 * M_PI);
+    }
+
+
 The result looks like this:
 
 
@@ -123,7 +129,8 @@ You can check out the project for yourself on GitHub.
 
 As you can see, this is really not doing anything clever; we are not actually creating a new animated property, but merely setting several standard animatable layer properties from a single method. So what if we want to create an animation that doesn’t map to any existing layer properties?
 
-Animating Layer Contents
+### Animating Layer Contents
+
 Suppose that instead of implementing our clock face using individual layers, we wanted to draw the clock using Core Graphics. (In general this will have inferior performance, but it’s possible to imagine that there are complex drawing operations that we might want to implement that would be hard to replicate using ordinary layer properties and transforms.) How would we do that?
 
 Much like NSManagedObject, CALayer has the ability to generate dynamic setters and getters for any declared property. In our current implementation, we’ve allowed the compiler to synthesize the time property’s ivar and getter method for us, and we’ve provided our own implementation for the setter method. But let’s change that now by getting rid of our setter and marking the property as @dynamic. We’ll also get rid of the individual hand layers since we’ll now be drawing those ourselves:
