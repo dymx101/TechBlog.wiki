@@ -1,7 +1,8 @@
 [Original Article](http://www.objc.io/issue-12/animating-custom-layer-properties.html)
----
 
 _By Nick Lockwood_
+
+---
 
 By default, almost every standard property of CALayer and its subclasses can be animated, either by adding a CAAnimation to the layer (explicit animation), or by specifying an action for the property and then modifying it (implicit animation).
 
@@ -15,7 +16,8 @@ Generally speaking, there are three types of animatable property that we might w
 * A property that triggers redrawing of the layer’s backing image (the contents property).
 * A property that doesn’t involve redrawing the layer or animating any existing properties.
 
-**Indirect Property Animation**
+### Indirect Property Animation
+
 Custom properties that indirectly modify other standard layer properties are the simplest of these options. These are really just custom setter methods that convert their input into one or more different values suitable for creating the animation.
 
 We don’t actually need to write any animation code at all if the properties we are setting already have standard animation actions set up, because if we modify those properties, they will inherit whatever animation settings are configured in the current CATransaction, and will animate automatically.
@@ -24,48 +26,53 @@ In other words, even if CALayer doesn’t know how to animate our custom propert
 
 To demonstrate this approach, let’s create a simple analog clock where we can set the time using a time property of type NSDate. We’ll start by creating our static clock face. The clock consists of three CAShapeLayer instances – a circular layer for the face and two rectangular sublayers for the hour and minute hands:
 
-`@interface ClockFace: CAShapeLayer`
 
-`@property (nonatomic, strong) NSDate *time;`
+    @interface ClockFace: CAShapeLayer
 
-`@end`
+    @property (nonatomic, strong) NSDate *time;
 
-@interface ClockFace ()
+    @end
 
-//private properties
-@property (nonatomic, strong) CAShapeLayer *hourHand;
-@property (nonatomic, strong) CAShapeLayer *minuteHand;
 
-@end
+    @interface ClockFace ()
 
-@implementation ClockFace
+    //private properties
+    @property (nonatomic, strong) CAShapeLayer *hourHand;
+    @property (nonatomic, strong) CAShapeLayer *minuteHand;
 
-- (id)init
-{
-    if ((self = [super init]))
+    @end
+
+
+    @implementation ClockFace
+
+    - (id)init
     {
-        self.bounds = CGRectMake(0, 0, 200, 200);
-        self.path = [UIBezierPath bezierPathWithOvalInRect:self.bounds].CGPath;
-        self.fillColor = [UIColor whiteColor].CGColor;
-        self.strokeColor = [UIColor blackColor].CGColor;
-        self.lineWidth = 4;
-
-        self.hourHand = [CAShapeLayer layer];
-        self.hourHand.path = [UIBezierPath bezierPathWithRect:CGRectMake(-2, -70, 4, 70)].CGPath;
-        self.hourHand.fillColor = [UIColor blackColor].CGColor;
-        self.hourHand.position = CGPointMake(self.bounds.size.width / 2, self.bounds.size.height / 2);
-        [self addSublayer:self.hourHand];
-
-        self.minuteHand = [CAShapeLayer layer];
-        self.minuteHand.path = [UIBezierPath bezierPathWithRect:CGRectMake(-1, -90, 2, 90)].CGPath;
-        self.minuteHand.fillColor = [UIColor blackColor].CGColor;
-        self.minuteHand.position = CGPointMake(self.bounds.size.width / 2, self.bounds.size.height / 2);
-        [self addSublayer:self.minuteHand];
+        if ((self = [super init]))
+        {
+            self.bounds = CGRectMake(0, 0, 200, 200);
+            self.path = [UIBezierPath bezierPathWithOvalInRect:self.bounds].CGPath;
+            self.fillColor = [UIColor whiteColor].CGColor;
+            self.strokeColor = [UIColor blackColor].CGColor;
+            self.lineWidth = 4;
+            
+            self.hourHand = [CAShapeLayer layer];
+            self.hourHand.path = [UIBezierPath bezierPathWithRect:CGRectMake(-2, -80, 4, 80)].CGPath;
+            self.hourHand.fillColor = [UIColor blackColor].CGColor;
+            self.hourHand.position = CGPointMake(self.bounds.size.width / 2, self.bounds.size.height / 2);
+            [self addSublayer:self.hourHand];
+            
+            self.minuteHand = [CAShapeLayer layer];
+            self.minuteHand.path = [UIBezierPath bezierPathWithRect:CGRectMake(-1, -90, 2, 90)].CGPath;
+            self.minuteHand.fillColor = [UIColor blackColor].CGColor;
+            self.minuteHand.position = CGPointMake(self.bounds.size.width / 2, self.bounds.size.height / 2);
+            [self addSublayer:self.minuteHand];
+        }
+        return self;
     }
-    return self;
-}
+    
+    @end
 
-@end
+
 We’ll also set up a basic view controller with a UIDatePicker so we can test our layer (the date picker itself is set up in the Storyboard):
 
 @interface ViewController ()
