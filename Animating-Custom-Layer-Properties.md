@@ -135,82 +135,87 @@ Suppose that instead of implementing our clock face using individual layers, we 
 
 Much like NSManagedObject, CALayer has the ability to generate dynamic setters and getters for any declared property. In our current implementation, we’ve allowed the compiler to synthesize the time property’s ivar and getter method for us, and we’ve provided our own implementation for the setter method. But let’s change that now by getting rid of our setter and marking the property as @dynamic. We’ll also get rid of the individual hand layers since we’ll now be drawing those ourselves:
 
-@interface ClockFace ()
+    @interface ClockFace ()
 
-@end
+    @end
 
 
-@implementation ClockFace
+    @implementation ClockFace
 
-@dynamic time;
+    @dynamic time;
 
-- (id)init
-{
-    if ((self = [super init]))
+    - (id)init
     {
-        self.bounds = CGRectMake(0, 0, 200, 200);
-    }
+        if ((self = [super init]))
+        {
+            self.bounds = CGRectMake(0, 0, 200, 200);
+        }
     return self;
-}
+    }
 
-@end
+    @end
+
 Before we do anything else, we need to make one other slight adjustment: Unfortunately, CALayer doesn’t know how to interpolate NSDate properties (i.e. it cannot automatically generate intermediate values between NSDate instances, as it can with numeric types and others such as CGColor and CGAffineTransform). We could keep our custom setter method and have it set another dynamic property representing the equivalent NSTimeInterval (which is a numeric value, and can be interpolated), but to keep the example simple, we’ll replace our NSDate property with a floating-point value that represents hours on the clock, and update the user interface so it uses a simple UITextField to set the value instead of a date picker:
 
-@interface ViewController () <UITextFieldDelegate>
+    @interface ViewController () <UITextFieldDelegate>
 
-@property (nonatomic, strong) IBOutlet UITextField *textField;
-@property (nonatomic, strong) ClockFace *clockFace;
+    @property (nonatomic, strong) IBOutlet UITextField *textField;
+    @property (nonatomic, strong) ClockFace *clockFace;
 
-@end
+    @end
 
 
-@implementation ViewController
+    @implementation ViewController
 
-- (void)viewDidLoad
-{
+    - (void)viewDidLoad
+    {
     [super viewDidLoad];
 
     //add clock face layer
     self.clockFace = [[ClockFace alloc] init];
     self.clockFace.position = CGPointMake(self.view.bounds.size.width / 2, 150);
     [self.view.layer addSublayer:self.clockFace];
-}
+    }
 
-- (BOOL)textFieldShouldReturn:(UITextField *)textField
-{
+    - (BOOL)textFieldShouldReturn:(UITextField *)textField
+    {
     [textField resignFirstResponder];
     return YES;
-}
+    }
 
-- (void)textFieldDidEndEditing:(UITextField *)textField
-{
+    - (void)textFieldDidEndEditing:(UITextField *)textField
+    {
     self.clockFace.time = [textField.text floatValue];
-}
+    }
 
-@end
+    @end
+
 Now that we’ve removed our custom setter method, how are we going to know when our time property changes? We need a way to automatically notify the CALayer whenever the time property changes, so that it can redraw its contents. We do that by overriding the +needsDisplayForKey: method, as follows:
 
-+ (BOOL)needsDisplayForKey:(NSString *)key
-{
+    + (BOOL)needsDisplayForKey:(NSString *)key
+    {
     if ([@"time" isEqualToString:key])
     {
         return YES;
     }
     return [super needsDisplayForKey:key];
-}
+    }
+
 This tells the layer that whenever the time property is modified, it needs to call the -display method. We’ll now override the -display method as well, and add an NSLog statement to print out the value of time:
 
-- (void)display
-{
-    NSLog(@"time: %f", self.time);
-}
+    - (void)display
+    {
+        NSLog(@"time: %f", self.time);
+    }
+
 If we set the time property to 1.5, we’ll see that display is called with the new value:
 
-2014-04-28 22:37:04.253 ClockFace[49145:60b] time: 1.500000
+    2014-04-28 22:37:04.253 ClockFace[49145:60b] time: 1.500000
+
 That isn’t really what we want though; we want the time property to animate smoothly between its old and new values over several frames. To make that happen, we need to specify an animation (or “action”) for our time property, which we can do by overriding the -actionForKey: method:
 
-- (id<CAAction>)actionForKey:(NSString *)key
-{
+    - (id<CAAction>)actionForKey:(NSString *)key
+    {
     if ([key isEqualToString:@"time"])
     {
         CABasicAnimation *animation = [CABasicAnimation animationWithKeyPath:key];
@@ -219,30 +224,26 @@ That isn’t really what we want though; we want the time property to animate sm
         return animation;
     }
     return [super actionForKey:key];
-}
+    }
+
 Now, if we set the time property again, we see that -display is called multiple times. The number of times should equate to approximately 60 times per second, for the duration of the animation (which defaults to 0.25 seconds, or about 15 frames):
 
-2014-04-28 22:37:04.253 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.255 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.351 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.370 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.388 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.407 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.425 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.443 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.461 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.479 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.497 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.515 ClockFace[49145:60b] time: 1.500000
-2014-04-28 22:37:04.755 ClockFace[49145:60b] time: 1.500000
+    2014-04-28 22:37:04.253 ClockFace[49145:60b] time: 1.500000
+    2014-04-28 22:37:04.255 ClockFace[49145:60b] time: 1.500000
+    2014-04-28 22:37:04.351 ClockFace[49145:60b] time: 1.500000
+    2014-04-28 22:37:04.370 ClockFace[49145:60b] time: 1.500000
+    2014-04-28 22:37:04.388 ClockFace[49145:60b] time: 1.500000
+    2014-04-28 22:37:04.407 ClockFace[49145:60b] time: 1.500000
+    ...
+
 But for some reason when we log the time value at each of these intermediate points, we are still seeing the final value. Why aren’t we getting the interpolated values? The reason is that we are looking at the wrong time property.
 
 When you set a property of a CALayer, you are really setting the value of the model layer – the layer that represents the final state of the layer when any ongoing animations have finished. If you ask the model layer for its values, it will always tell you the last value that it was set to.
 
 But attached to the model layer is the presentation layer – a copy of the model layer with values that represent the current, mid-animation state. If we modify our -display method to log the time property of the layer’s presentationLayer, we will see the interpolated values we were expecting. (We’ll also use the presentationLayer’s time property to get the starting value for our animation action, instead of self.time):
 
-- (id<CAAction>)actionForKey:(NSString *)key
-{
+    - (id<CAAction>)actionForKey:(NSString *)key
+    {
     if ([key isEqualToString:@"time"])
     {
         CABasicAnimation *animation = [CABasicAnimation animationWithKeyPath:key];
@@ -251,32 +252,30 @@ But attached to the model layer is the presentation layer – a copy of the mode
         return animation;
     }
     return [super actionForKey:key];
-}
+    }
 
-- (void)display
-{
+    - (void)display
+    {
     NSLog(@"time: %f", [[self presentationLayer] time]);
-}
+    }
+
 And here are the values:
 
-2014-04-28 22:43:31.200 ClockFace[49176:60b] time: 0.000000
-2014-04-28 22:43:31.203 ClockFace[49176:60b] time: 0.002894
-2014-04-28 22:43:31.263 ClockFace[49176:60b] time: 0.363371
-2014-04-28 22:43:31.300 ClockFace[49176:60b] time: 0.586421
-2014-04-28 22:43:31.318 ClockFace[49176:60b] time: 0.695179
-2014-04-28 22:43:31.336 ClockFace[49176:60b] time: 0.803713
-2014-04-28 22:43:31.354 ClockFace[49176:60b] time: 0.912598
-2014-04-28 22:43:31.372 ClockFace[49176:60b] time: 1.021573
-2014-04-28 22:43:31.391 ClockFace[49176:60b] time: 1.134173
-2014-04-28 22:43:31.409 ClockFace[49176:60b] time: 1.242892
-2014-04-28 22:43:31.427 ClockFace[49176:60b] time: 1.352016
-2014-04-28 22:43:31.446 ClockFace[49176:60b] time: 1.460729
-2014-04-28 22:43:31.464 ClockFace[49176:60b] time: 1.500000
-2014-04-28 22:43:31.636 ClockFace[49176:60b] time: 1.500000
+    2014-04-28 22:43:31.200 ClockFace[49176:60b] time: 0.000000
+    2014-04-28 22:43:31.203 ClockFace[49176:60b] time: 0.002894
+    2014-04-28 22:43:31.263 ClockFace[49176:60b] time: 0.363371
+    2014-04-28 22:43:31.300 ClockFace[49176:60b] time: 0.586421
+    2014-04-28 22:43:31.318 ClockFace[49176:60b] time: 0.695179
+    2014-04-28 22:43:31.336 ClockFace[49176:60b] time: 0.803713
+    2014-04-28 22:43:31.354 ClockFace[49176:60b] time: 0.912598
+    ...
+    2014-04-28 22:43:31.464 ClockFace[49176:60b] time: 1.500000
+    2014-04-28 22:43:31.636 ClockFace[49176:60b] time: 1.500000
+
 So now, all we have to do is draw our clock. We do this by using ordinary Core Graphics functions to draw to a Graphics Context, and then set the resultant image as our layer’s contents. Here is the updated -display method:
 
-- (void)display
-{
+    - (void)display
+    {
     //get interpolated time value
     float time = [self.presentationLayer time];
 
@@ -306,7 +305,8 @@ So now, all we have to do is draw our clock. We do this by using ordinary Core G
     //set backing image
     self.contents = (id)UIGraphicsGetImageFromCurrentImageContext().CGImage;
     UIGraphicsEndImageContext();
-}
+    }
+
 The result looks like this:
 
 
@@ -315,10 +315,10 @@ As you can see, unlike the first clock animation, the minute hand actually cycle
 
 Drawing the clock in this way is not ideal because Core Graphics functions are not hardware accelerated, and may cause the frame rate of our animation to drop. An alternative to redrawing the contents image 60 times per second would be to store a number of pre-drawn images in an array and simply select the correct image based on the interpolated value. The code to do that might look like this:
 
-const NSInteger hoursOnAClockFace = 12;
+    const NSInteger hoursOnAClockFace = 12;
 
-- (void)display
-{
+    - (void)display
+    {
     //get interpolated time value
     float time = [self.presentationLayer time] / hoursOnAClockFace;
 
@@ -327,12 +327,14 @@ const NSInteger hoursOnAClockFace = 12;
     NSInteger index = round(time * numberOfFrames) % numberOfFrames;
     UIImage *frame = self.frames[index];
     self.contents = (id)frame.CGImage;
-}
+    }
+
 This improves animation performance by avoiding the need for costly software drawing during each frame, but the tradeoff is that we need to store all of the pre-drawn animation frame images in memory, which – for a complex animation – might be prohibitively wasteful of RAM.
 
 But this raises an interesting possibility. What happens if we don’t update the contents image in our -display method at all? What if we do something else?
 
-Animating Non-Visual Properties
+### Animating Non-Visual Properties
+
 There would be no point in updating any other layer property from within -display, because we could simply animate any such property directly, as we did in the first clock-face example. But what if we set something else, perhaps something entirely unrelated to the layer?
 
 The following code uses a CALayer combined with AVAudioPlayer to create an animated volume control. By tying the volume to a dynamic layer property, we can use Core Animation’s property interpolation to smoothly ramp between different volume levels in the same way we might animate any cosmetic property of the layer:
