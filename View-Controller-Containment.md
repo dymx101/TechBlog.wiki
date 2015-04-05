@@ -1,20 +1,23 @@
 
 _By Ricki Gregersen_
 
-Before iOS 5, view controller containers were a privilege for Apple only. In fact, there was a passage in the view controller programming guide stating that you should not use them. The general advice from Apple on view controllers used to be that a view controller manages a screenful of content. This has since changed to a view controller manages a self-contained unit of content. Why didn’t Apple want us to build our own tab bar controllers and navigation controllers? Or put more precisely, what is the problem with:
+Before iOS 5, view controller containers were a privilege for Apple only. In fact, there was a passage in the view controller programming guide stating that you should not use them. The general advice from Apple on view controllers used to be that **a view controller manages a screenful of content**. This has since changed to **a view controller manages a self-contained unit of content**. Why didn’t Apple want us to build our own tab bar controllers and navigation controllers? Or put more precisely, what is the problem with:
 
 `[viewControllerA.view addSubView:viewControllerB.view]`
 
+
 ![Inconsistent view hierarchy](http://www.objc.io/images/issue-1/view-insertion@2x.png)
 
-The UIWindow, which serves as an app’s root view, is where rotation and initial layout messages originate from. In the illustration above, the child view controller, whose view was inserted in the root view controller view hierarchy, is excluded from those events. View event methods like viewWillAppear: will not get called.
+The UIWindow, which serves as an app’s root view, is where rotation and initial layout messages originate from. In the illustration above, the child view controller, whose view was inserted in the root view controller view hierarchy, is excluded from those events. View event methods like `viewWillAppear:` will not get called.
 
 The custom view controller containers built before iOS 5 would keep a reference to the child view controllers and manually relay all the view event methods called on the parent view controller, which is pretty difficult to get right.
 
-An Example
+
+### An Example
+
 When you were a kid playing in the sand, did your parents ever tell you that if you kept digging with your little shovel you would end up in China? Mine did, and I made a small demo app called Tunnel to test this claim. You can clone the GitHub repo and run the app, which will make it easier to understand the example code. (Spoiler: digging through the earth from western Denmark lands you somewhere in the South Pacific Ocean.)
 
-Tunnel screenshot
+![Tunnel screenshot](http://www.objc.io/images/issue-1/tunnel-screenshot@2x.png)
 
 To find the antipode, as the opposite location is called, move the little guy with the shovel around and the map will tell you where your exit location is. Tap the radar button and the map will flip to reveal the name of the location.
 
@@ -22,30 +25,35 @@ There are two map view controllers on screen. Each of them has to deal with drag
 
 The root view controller has two container views. These are added to make it easier to layout and animate the views of child view controllers, as we will see later on.
 
-- (void)viewDidLoad
-{
-    [super viewDidLoad];
+    - (void)viewDidLoad
+    {
+        [super viewDidLoad];
 
-    //Setup controllers
-    _startMapViewController = [RGMapViewController new];
-    [_startMapViewController setAnnotationImagePath:@"man"];
-    [self addChildViewController:_startMapViewController];          //  1
-    [topContainer addSubview:_startMapViewController.view];         //  2
-    [_startMapViewController didMoveToParentViewController:self];   //  3
-    [_startMapViewController addObserver:self
-                              forKeyPath:@"currentLocation" 
-                                 options:NSKeyValueObservingOptionNew 
-                                 context:NULL];
+        //Setup controllers
+        _startMapViewController = [RGMapViewController new];
+        [_startMapViewController setAnnotationImagePath:@"man"];
+        [self addChildViewController:_startMapViewController];          //  1
+        [topContainer addSubview:_startMapViewController.view];         //  2
+        [_startMapViewController didMoveToParentViewController:self];   //  3
+        [_startMapViewController addObserver:self
+                                  forKeyPath:@"currentLocation" 
+                                     options:NSKeyValueObservingOptionNew 
+                                     context:NULL];
 
-    _startGeoViewController = [RGGeoInfoViewController new];        //  4
-}
-The _startMapViewController, which displays the starting position, is instantiated and set up with the annotation image.
+        _startGeoViewController = [RGGeoInfoViewController new];        //  4
+    }
 
-The _startMapViewcontroller is added as a child of the root view controller. This automatically calls the method willMoveToParentViewController: on the child.
-The child’s view is added as a subview of the first container view.
-The child is notified that it now has a parent view controller.
-The child view controller that does the geocoding is instantiated, but not inserted in any view or controller hierarchy yet.
-Layout
+
+The `_startMapViewController`, which displays the starting position, is instantiated and set up with the annotation image.
+
+1. The `_startMapViewcontroller` is added as a child of the root view controller. This automatically calls the method `willMoveToParentViewController:` on the child.    
+2. The child’s view is added as a subview of the first container view.    
+3. The child is notified that it now has a parent view controller.    
+4. The child view controller that does the geocoding is instantiated, but not inserted in any view or controller hierarchy yet.    
+
+
+### Layout
+
 The root view controller defines the two container views, which determine the size of the child view controllers. The child view controllers do not know which container they will be added to, and therefore have to be flexible in size:
 
 - (void) loadView
