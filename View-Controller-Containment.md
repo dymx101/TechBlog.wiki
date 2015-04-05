@@ -6,6 +6,8 @@ Before iOS 5, view controller containers were a privilege for Apple only. In fac
 `[viewControllerA.view addSubView:viewControllerB.view]`
 
 
+
+
 ![Inconsistent view hierarchy](http://www.objc.io/images/issue-1/view-insertion@2x.png)
 
 The UIWindow, which serves as an app’s root view, is where rotation and initial layout messages originate from. In the illustration above, the child view controller, whose view was inserted in the root view controller view hierarchy, is excluded from those events. View event methods like `viewWillAppear:` will not get called.
@@ -13,7 +15,7 @@ The UIWindow, which serves as an app’s root view, is where rotation and initia
 The custom view controller containers built before iOS 5 would keep a reference to the child view controllers and manually relay all the view event methods called on the parent view controller, which is pretty difficult to get right.
 
 
-### An Example
+## An Example
 
 When you were a kid playing in the sand, did your parents ever tell you that if you kept digging with your little shovel you would end up in China? Mine did, and I made a small demo app called Tunnel to test this claim. You can clone the GitHub repo and run the app, which will make it easier to understand the example code. (Spoiler: digging through the earth from western Denmark lands you somewhere in the South Pacific Ocean.)
 
@@ -52,7 +54,7 @@ The `_startMapViewController`, which displays the starting position, is instanti
 4. The child view controller that does the geocoding is instantiated, but not inserted in any view or controller hierarchy yet.    
 
 
-### Layout
+## Layout
 
 The root view controller defines the two container views, which determine the size of the child view controllers. The child view controllers do not know which container they will be added to, and therefore have to be flexible in size:
 
