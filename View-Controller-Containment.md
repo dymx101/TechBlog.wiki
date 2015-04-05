@@ -56,62 +56,72 @@ The `_startMapViewController`, which displays the starting position, is instanti
 
 The root view controller defines the two container views, which determine the size of the child view controllers. The child view controllers do not know which container they will be added to, and therefore have to be flexible in size:
 
-- (void) loadView
-{
-    mapView = [MKMapView new];
-    mapView.autoresizingMask = UIViewAutoresizingFlexibleWidth |UIViewAutoresizingFlexibleHeight;
-    [mapView setDelegate:self];
-    [mapView setMapType:MKMapTypeHybrid];
+    - (void) loadView
+    {
+        mapView = [MKMapView new];
+        mapView.autoresizingMask = UIViewAutoresizingFlexibleWidth |UIViewAutoresizingFlexibleHeight;
+        [mapView setDelegate:self];
+        [mapView setMapType:MKMapTypeHybrid];
 
-    self.view = mapView;
-}
+        self.view = mapView;
+    }
+
 Now they will layout using the bounds of their super view. This increases the reusability of the child view controller; if we were to push it on the stack of a navigation controller, it would still layout correctly.
 
-Transitions
-Apple has made the view controller containment API so fine-grained that it is possible to construct and animate any containment scenario we can think of. Apple also provides a block-based convenience method for exchanging two controller views on the screen. The method transitionFromViewController:toViewController:(...) takes care of a lot of the details for us:
 
-- (void) flipFromViewController:(UIViewController*) fromController 
-               toViewController:(UIViewController*) toController  
-                  withDirection:(UIViewAnimationOptions) direction
-{
-    toController.view.frame = fromController.view.bounds;                           //  1
-    [self addChildViewController:toController];                                     //  
-    [fromController willMoveToParentViewController:nil];                            //  
+## Transitions
 
-    [self transitionFromViewController:fromController
-                      toViewController:toController
-                              duration:0.2
-                               options:direction | UIViewAnimationOptionCurveEaseIn
-                            animations:nil
-                            completion:^(BOOL finished) {
+Apple has made the view controller containment API so fine-grained that it is possible to construct and animate any containment scenario we can think of. Apple also provides a block-based convenience method for exchanging two controller views on the screen. The method `transitionFromViewController:toViewController:(...)` takes care of a lot of the details for us:
 
-                                [toController didMoveToParentViewController:self];  //  2
-                                [fromController removeFromParentViewController];    //  3
-                            }];
-}
-Before the animation we add the toController as a child and we inform the fromController that it will be removed. If the fromController’s view is part of the container’s view hierarchy, this is where viewWillDisapear: is called.
-toController is informed of its new parent, and appropriate view event methods will be called.
-The fromController is removed.
-This convenience method for view controller transitions automatically swaps out the old view controller’s view for the new one. However, if you implement your own transition and you wish to only display one view at a time, you have to call removeFromSuperview on the old view and addSubview: for the new view yourself. Getting the sequence of method calls wrong will most likely result in an UIViewControllerHierarchyInconsistency warning. For example, this will happen if you call didMoveToParentViewController: before you added the view.
+    - (void) flipFromViewController:(UIViewController*) fromController 
+                   toViewController:(UIViewController*) toController  
+                      withDirection:(UIViewAnimationOptions) direction
+    {
+        toController.view.frame = fromController.view.bounds;                           //  1
+        [self addChildViewController:toController];                                     //  
+        [fromController willMoveToParentViewController:nil];                            //  
 
-In order to be able to use the UIViewAnimationOptionTransitionFlipFromTop animation, we had to add the children’s views to our view containers instead of to the root view controller’s view. Otherwise the animation would result in the entire root view flipping over.
+        [self transitionFromViewController:fromController
+                          toViewController:toController
+                                  duration:0.2
+                                   options:direction | UIViewAnimationOptionCurveEaseIn
+                                animations:nil
+                                completion:^(BOOL finished) {
 
-Communication
+                                    [toController didMoveToParentViewController:self];  //  2
+                                    [fromController removeFromParentViewController];    //  3
+                                }];
+    }
+
+Before the animation we add the toController as a child and we inform the fromController that it will be removed. If the `fromController`’s view is part of the container’s view hierarchy, this is where `viewWillDisapear:` is called.
+`toController` is informed of its new parent, and appropriate view event methods will be called.
+The `fromController` is removed.
+
+This convenience method for view controller transitions automatically swaps out the old view controller’s view for the new one. However, if you implement your own transition and you wish to only display one view at a time, you have to call `removeFromSuperview` on the old view and `addSubview:` for the new view yourself. Getting the sequence of method calls wrong will most likely result in an `UIViewControllerHierarchyInconsistency` warning. For example, this will happen if you call `didMoveToParentViewController`: before you added the view.
+
+In order to be able to use the `UIViewAnimationOptionTransitionFlipFromTop` animation, we had to add the children’s views to our view containers instead of to the root view controller’s view. Otherwise the animation would result in the entire root view flipping over.
+
+
+## Communication
+
 View controllers should be reusable and self-contained entities. Child view controllers are no exception to this rule of thumb. In order to achieve this, the parent view controller should only be concerned with two tasks: laying out the child view controller’s root view, and communicating with the child view controller through its exposed API. It should never modify the child’s view tree or other internal state directly.
 
 Child view controllers should contain the necessary logic to manage their view trees themselves – don’t treat them as dumb views. This will result in a clearer separation of concerns and better reusability.
 
 In the Tunnel example app, the parent view controller observes a property called currentLocation on the map view controllers:
 
-[_startMapViewController addObserver:self 
-                          forKeyPath:@"currentLocation"
-                             options:NSKeyValueObservingOptionNew
-                             context:NULL];
+    [_startMapViewController addObserver:self 
+                              forKeyPath:@"currentLocation"
+                                 options:NSKeyValueObservingOptionNew
+                                 context:NULL];
+
 When this property changes in response to moving the little guy with the shovel around on the map, the parent view controller communicates the antipode of the new location to the other map:
 
-[oppositeController updateAnnotationLocation:[newLocation antipode]];
+    [oppositeController updateAnnotationLocation:[newLocation antipode]];
+
 Likewise, when you tap the radar button, the parent view controller sets the locations to be reverse geocoded on the new child view controllers:
 
-[_startGeoViewController setLocation:_startMapViewController.currentLocation];
-[_targetGeoViewController setLocation:_targetMapViewController.currentLocation];
-Independent of the technique you choose to communicate from child to parent view controllers (KVO, notifications, or the delegate pattern), the goal always stays the same: the child view controllers should be independent and reusable. In our example we could push one of the child view controllers on a navigation stack, but the communication would still work through the same API.
+    [_startGeoViewController setLocation:_startMapViewController.currentLocation];
+    [_targetGeoViewController setLocation:_targetMapViewController.currentLocation];
+
+Independent of the technique you choose to communicate from child to parent view controllers `(KVO, notifications, or the delegate pattern)`, the goal always stays the same: the child view controllers should be independent and reusable. In our example we could push one of the child view controllers on a navigation stack, but the communication would still work through the same API.
