@@ -5,3 +5,5 @@
 [Pop support for animating CGPathRef] (https://github.com/facebook/pop/issues/28)
 
 [Creating a Jack-in-the-box with CAKeyFrameAnimation](http://watchingapple.com/2008/04/core-animation-creating-a-jack-in-the-box-with-cakeyframeanimation/)
+
+[Animations Explained](http://www.objc.io/issue-12/animations-explained.html)
