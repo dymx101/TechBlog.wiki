@@ -7,3 +7,7 @@
 [Creating a Jack-in-the-box with CAKeyFrameAnimation](http://watchingapple.com/2008/04/core-animation-creating-a-jack-in-the-box-with-cakeyframeanimation/)
 
 [Animations Explained](http://www.objc.io/issue-12/animations-explained.html)
+
+[Prototyping animations in swift, Part 1](http://mathewsanders.com/prototyping-iOS-iPhone-iPad-animations-in-swift/)
+
+[Prototyping animations in swift, Part 2](http://mathewsanders.com/animations-in-swift-part-two)
