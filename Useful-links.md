@@ -13,3 +13,5 @@
 [Prototyping animations in swift, Part 2](http://mathewsanders.com/animations-in-swift-part-two)
 
 [Introducing Facebook pop](https://dn-motion-design.qbox.me/guide-6.html)
+
+[iOS本地项目依赖项](http://blog.csdn.net/x1135768777/article/details/41799867)
