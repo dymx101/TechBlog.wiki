@@ -9,5 +9,5 @@
 `m_InitializeOnStartup: 1`    
 `m_TestMode: 0`    
 `m_EnabledPlatforms: 4294967295`    
-`m_IosGameId: 1458310 (注: 这个ID可以不一样)`    
-`m_AndroidGameId: 1458309 (注: 这个ID可以不一样)`    
+`m_IosGameId: 1458310`    
+`m_AndroidGameId: 1458309`    
